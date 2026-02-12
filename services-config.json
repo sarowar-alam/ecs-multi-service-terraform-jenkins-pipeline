@@ -1,0 +1,492 @@
+{
+  "global": {
+    "aws": {
+      "accountId": "AWS-ACCOUNT-ID",
+      "region": "us-west-2"
+    },
+    "ecs": {
+      "cluster": "ecs-cluster-name",
+      "stgTaskRoleArn": "arn:aws:iam::AWS-ACCOUNT-ID:role/staging-resources-access-role",
+      "mainlineTaskRoleArn": "arn:aws:iam::AWS-ACCOUNT-ID:role/mainline-resources-access-role",
+      "rcUriExtractorRole": "arn:aws:iam::AWS-ACCOUNT-ID:role/jenkins-ecr-role"
+    },
+    "terraform": {
+      "basePath": "terraform/services",
+      "stateBucket": "terraform-state-bucket",
+      "stateKeyPrefix": "ecs/services/non-production"
+    },
+    "credentials": {
+      "terraform": "jenkins-automation-user",
+      "git": "git-credential-id"
+    },
+    "build": {
+      "ecrRepo": "AWS-ACCOUNT-ID.dkr.ecr.us-west-2.amazonaws.com"
+    },
+    "tags": {
+      "company": "Company-A",
+      "owner": "User-1",
+      "system": "Project-X"
+    }
+  },
+  "services": {
+    "ecs-service-name-01": {
+      "_comment": "STG API Handler Service - Stage Environment",
+      "rcServiceName": "ecs-service-name-01",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-01.env",
+        "useEnvFile": true
+      },
+      "resources": {
+        "cpu": "512",
+        "memory": "2048"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": false,
+        "enableSqsAutoscaling": true
+      },
+      "autoscaling": {
+        "enabled": true,
+        "sqsName": "SQS-QUEUE-NAME-01.fifo",
+        "minInstances": 1,
+        "maxInstances": 2,
+        "thresholdMessages": 5
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID",
+        "subnet": "SUBNET-ID"
+      },
+      "tags": {
+        "environment": "STG",
+        "costApp": "CostApp-STG"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+        "sourceSubdirectory": "ServiceDirectory01",
+        "dockerfilePath": "Dockerfile"
+      }
+    },
+    "ecs-service-name-02": {
+      "_comment": "STG Portal Service - Stage/Test Environment with ALB",
+      "rcServiceName": "ecs-service-name-02",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-02.env",
+        "useEnvFile": false
+      },
+      "resources": {
+        "cpu": "256",
+        "memory": "512"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": true,
+        "enableSqsAutoscaling": false
+      },
+      "autoscaling": {
+        "enabled": false,
+        "sqsName": "",
+        "minInstances": 1,
+        "maxInstances": 1,
+        "thresholdMessages": 0
+      },
+      "alb": {
+        "enabled": true,
+        "listenerArn": "arn:aws:elasticloadbalancing:us-west-2:AWS-ACCOUNT-ID:listener/app/ALB-NAME/ALB-ID/LISTENER-ID",
+        "vpcId": "VPC-ID",
+        "hostHeader": "service-02.example.com",
+        "containerPort": 80,
+        "targetPort": 80,
+        "protocol": "HTTP",
+        "healthCheckGracePeriod": 0,
+        "healthCheck": {
+          "path": "/",
+          "interval": 30,
+          "timeout": 5,
+          "healthyThreshold": 5,
+          "unhealthyThreshold": 2,
+          "matcher": "200"
+        }
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID-2",
+        "subnet": "SUBNET-ID-2"
+      },
+      "tags": {
+        "environment": "STG",
+        "costApp": "CostApp-STG"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+        "sourceSubdirectory": "ServiceDirectory02",
+        "dockerfilePath": "Dockerfile"
+      }
+    },
+    "ecs-service-name-03": {
+      "_comment": "STG Presentation Service - Stage Environment",
+      "rcServiceName": "ecs-service-name-03",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-03.env",
+        "useEnvFile": true
+      },
+      "resources": {
+        "cpu": "512",
+        "memory": "2048"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": false,
+        "enableSqsAutoscaling": true
+      },
+      "autoscaling": {
+        "enabled": true,
+        "sqsName": "SQS-QUEUE-NAME-03.fifo",
+        "minInstances": 1,
+        "maxInstances": 2,
+        "thresholdMessages": 5
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID",
+        "subnet": "SUBNET-ID"
+      },
+      "tags": {
+        "environment": "STG",
+        "costApp": "CostApp-STG"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+        "sourceSubdirectory": "ServiceDirectory03",
+        "dockerfilePath": "Dockerfile"
+      }
+    },
+    "ecs-service-name-04": {
+      "_comment": "STG Spreadsheet Service - Stage Environment",
+      "rcServiceName": "ecs-service-name-04",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-04.env",
+        "useEnvFile": true
+      },
+      "resources": {
+        "cpu": "1024",
+        "memory": "2048"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": false,
+        "enableSqsAutoscaling": true
+      },
+      "autoscaling": {
+        "enabled": true,
+        "sqsName": "SQS-QUEUE-NAME-04",
+        "minInstances": 1,
+        "maxInstances": 2,
+        "thresholdMessages": 5
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID",
+        "subnet": "SUBNET-ID"
+      },
+      "tags": {
+        "environment": "STG",
+        "costApp": "CostApp-STG"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+        "sourceSubdirectory": "ServiceDirectory04",
+        "dockerfilePath": "Dockerfile"
+      }
+    },
+    "ecs-service-name-05": {
+      "_comment": "STG Thumbnail Generator Service - Stage Environment",
+      "rcServiceName": "ecs-service-name-05",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-05.env",
+        "useEnvFile": true
+      },
+      "resources": {
+        "cpu": "512",
+        "memory": "2048"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": false,
+        "enableSqsAutoscaling": true
+      },
+      "autoscaling": {
+        "enabled": true,
+        "sqsName": "SQS-QUEUE-NAME-05.fifo",
+        "minInstances": 1,
+        "maxInstances": 2,
+        "thresholdMessages": 5
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID",
+        "subnet": "SUBNET-ID"
+      },
+      "tags": {
+        "environment": "STG",
+        "costApp": "CostApp-STG"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+        "sourceSubdirectory": "ServiceDirectory05",
+        "dockerfilePath": "Dockerfile"
+      }
+    },
+    "ecs-service-name-06": {
+      "_comment": "STG Video Generation Service - Stage Environment",
+      "rcServiceName": "ecs-service-name-06",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-06.env",
+        "useEnvFile": true
+      },
+      "resources": {
+        "cpu": "512",
+        "memory": "2048"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": false,
+        "enableSqsAutoscaling": true
+      },
+      "autoscaling": {
+        "enabled": true,
+        "sqsName": "SQS-QUEUE-NAME-06.fifo",
+        "minInstances": 1,
+        "maxInstances": 2,
+        "thresholdMessages": 5
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID",
+        "subnet": "SUBNET-ID"
+      },
+      "tags": {
+        "environment": "STG",
+        "costApp": "CostApp-STG"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+        "sourceSubdirectory": "ServiceDirectory06",
+        "dockerfilePath": "Dockerfile"
+      }
+    },
+    "ecs-service-name-07": {
+      "_comment": "Mainline API Handler Service - Pre-Production Environment",
+      "rcServiceName": "ecs-service-name-07",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-07.env",
+        "useEnvFile": true
+      },
+      "resources": {
+        "cpu": "512",
+        "memory": "2048"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": false,
+        "enableSqsAutoscaling": false
+      },
+      "autoscaling": {
+        "enabled": false,
+        "sqsName": "SQS-QUEUE-NAME-07.fifo",
+        "minInstances": 1,
+        "maxInstances": 1,
+        "thresholdMessages": 0
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID-3",
+        "subnet": "SUBNET-ID"
+      },
+      "tags": {
+        "environment": "mainline",
+        "costApp": "CostApp-Mainline"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+        "sourceSubdirectory": "ServiceDirectory07",
+        "dockerfilePath": "Dockerfile"
+      }
+    },
+    "ecs-service-name-08": {
+      "_comment": "Mainline Presentation Service - Pre-Production Environment",
+      "rcServiceName": "ecs-service-name-08",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-08.env",
+        "useEnvFile": true
+      },
+      "resources": {
+        "cpu": "512",
+        "memory": "2048"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": false,
+        "enableSqsAutoscaling": false
+      },
+      "autoscaling": {
+        "enabled": false,
+        "sqsName": "SQS-QUEUE-NAME-08.fifo",
+        "minInstances": 1,
+        "maxInstances": 1,
+        "thresholdMessages": 0
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID",
+        "subnet": "SUBNET-ID"
+      },
+      "tags": {
+        "environment": "mainline",
+        "costApp": "CostApp-Mainline"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+
+        "sourceSubdirectory": "ServiceDirectory08",
+        "dockerfilePath": "Dockerfile"
+      }
+    },
+    "ecs-service-name-09": {
+      "_comment": "Mainline Spreadsheet Service - Pre-Production Environment",
+      "rcServiceName": "ecs-service-name-09",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-09.env",
+        "useEnvFile": true
+      },
+      "resources": {
+        "cpu": "256",
+        "memory": "512"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": false,
+        "enableSqsAutoscaling": true
+      },
+      "autoscaling": {
+        "enabled": true,
+        "sqsName": "SQS-QUEUE-NAME-09",
+        "minInstances": 1,
+        "maxInstances": 2,
+        "thresholdMessages": 5
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID-3",
+        "subnet": "SUBNET-ID"
+      },
+      "tags": {
+        "environment": "mainline",
+        "costApp": "CostApp-Mainline"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+        "sourceSubdirectory": "ServiceDirectory09",
+        "dockerfilePath": "Dockerfile"
+      }
+    },
+    "ecs-service-name-10": {
+      "_comment": "Mainline SSP Video Service - Pre-Production Environment",
+      "rcServiceName": "ecs-service-name-10",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-10.env",
+        "useEnvFile": true
+      },
+      "resources": {
+        "cpu": "512",
+        "memory": "2048"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": false,
+        "enableSqsAutoscaling": false
+      },
+      "autoscaling": {
+        "enabled": false,
+        "sqsName": "SQS-QUEUE-NAME-10.fifo",
+        "minInstances": 1,
+        "maxInstances": 1,
+        "thresholdMessages": 0
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID",
+        "subnet": "SUBNET-ID"
+      },
+      "tags": {
+        "environment": "mainline",
+        "costApp": "CostApp-Mainline"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+        "sourceSubdirectory": "",
+        "dockerfilePath": "ServiceDirectory10/Dockerfile"
+      }
+    },
+    "ecs-service-name-11": {
+      "_comment": "Mainline Thumbnail Service - Pre-Production Environment",
+      "rcServiceName": "ecs-service-name-11",
+      "ecs": {
+        "envFile": "arn:aws:s3:::S3-BUCKET-NAME/path/to/ecs-service-name-11.env",
+        "useEnvFile": true
+      },
+      "resources": {
+        "cpu": "512",
+        "memory": "2048"
+      },
+      "ephemeralStorage": {
+        "enabled": false,
+        "sizeInGiB": 21
+      },
+      "features": {
+        "enableLoadBalancer": false,
+        "enableSqsAutoscaling": false
+      },
+      "autoscaling": {
+        "enabled": false,
+        "sqsName": "SQS-QUEUE-NAME-11.fifo",
+        "minInstances": 1,
+        "maxInstances": 1,
+        "thresholdMessages": 0
+      },
+      "network": {
+        "securityGroup": "SECURITY-GROUP-ID",
+        "subnet": "SUBNET-ID"
+      },
+      "tags": {
+        "environment": "mainline",
+        "costApp": "CostApp-Mainline"
+      },
+      "build": {
+        "gitRepo": "git@github.com:github-org/application-repo.git",
+        "sourceSubdirectory": "ServiceDirectory11",
+        "dockerfilePath": "Dockerfile"
+      }
+    }
+  }
+}
